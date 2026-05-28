@@ -1,0 +1,42 @@
+{
+  "meta": {
+    "n_samples": 28,
+    "n_features": 5,
+    "classes": [
+      "25",
+      "26",
+      "27",
+      "28",
+      "39",
+      "40",
+      "50",
+      "51"
+    ]
+  },
+  "stratified_cv": {
+    "RandomForest": {
+      "accuracy_mean": 0.7333333333333334,
+      "accuracy_std": 0.20976176963403032,
+      "precision_mean": 0.6595238095238096,
+      "recall_mean": 0.6961904761904762,
+      "f1_mean": 0.6717460317460318,
+      "auc_mean": NaN
+    },
+    "SVM": {
+      "accuracy_mean": 0.4533333333333333,
+      "accuracy_std": 0.15289793254906286,
+      "precision_mean": 0.2928571428571428,
+      "recall_mean": 0.39999999999999997,
+      "f1_mean": 0.3285714285714285,
+      "auc_mean": NaN
+    },
+    "LogisticRegression": {
+      "accuracy_mean": 0.4933333333333333,
+      "accuracy_std": 0.09752492558885192,
+      "precision_mean": 0.3182539682539682,
+      "recall_mean": 0.4333333333333333,
+      "f1_mean": 0.3547619047619047,
+      "auc_mean": NaN
+    }
+  }
+}

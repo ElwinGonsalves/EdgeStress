@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>EdgeStress — Live</title>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <!-- Socket.IO -->
+  <script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="branding">
+      <div class="title">EdgeStress</div>
+      <div class="subtitle">Realtime Stress Detection & Interventions</div>
+      <div class="encourage">You're doing great — breathe with me for a minute.</div>
+    </div>
+
+    <div class="user-controls">
+      
+      <label class="switch" title="Toggle light / dark">
+        <input id="themeToggle" type="checkbox" aria-label="Toggle light/dark theme" title="Toggle light/dark theme" />
+        <span class="slider"></span>
+        <br>
+        <span class="sr-only">Toggle light/dark theme</span>
+      </label>
+    </div>
+  </header>
+
+  <main class="grid-root">
+    <!-- Left -->
+    <aside class="panel panel-left">
+      <div class="panel-inner">
+        <h3>Physiological Metrics</h3>
+
+        <div class="metric-block">
+          <div class="metric-label">GSR</div>
+          <div id="gsrVal" class="metric-value neon">--</div>
+          <div class="metric-sub">Normalized skin conductance</div>
+        </div>
+
+        <div class="metric-block">
+          <div class="metric-label">Heart Rate</div>
+          <div id="bpmVal" class="metric-value neon">-- bpm</div>
+          <div class="metric-sub">BPM</div>
+        </div>
+
+        <div class="stress-block">
+          <div class="stress-top">
+            <div id="stressPercentLarge" class="stress-percent">--%</div>
+            <div id="stressLabel" class="stress-label">Waiting...</div>
+          </div>
+          <div class="progress-container">
+            <div id="stressBar" class="progress-bar"></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Middle -->
+    <section class="panel panel-middle">
+      <div class="panel-inner">
+        <h3>Live Stress Timeline</h3>
+
+        <div class="live-topline">
+          <div class="sparkline-wrap">
+            <canvas id="liveSpark"></canvas>
+          </div>
+          <div class="live-highlights">
+            <div class="hl">
+              <div class="hl-label">GSR</div>
+              <div id="hlGsr" class="hl-value">--</div>
+            </div>
+            <div class="hl">
+              <div class="hl-label">BPM</div>
+              <div id="hlBpm" class="hl-value">--</div>
+            </div>
+          </div>
+        </div>
+
+        <canvas id="stressChart"></canvas>
+      </div>
+    </section>
+
+    <!-- Right -->
+    <aside class="panel panel-right">
+      <div class="panel-inner">
+        <h3>Cheerful Zone</h3>
+        <div id="jokeText" class="joke">Fetching something to make you smile...</div>
+        <div class="cheer-actions">
+          <button id="newJokeBtn" class="accent">Cheer Me Up</button>
+        </div>
+
+        <h4 style="margin-top:18px">Weekly Trend (last 48 hrs)</h4>
+        <canvas id="weeklyChart"></canvas>
+      </div>
+    </aside>
+
+    <!-- Guided Breathing -->
+    <section class="panel panel-breathing">
+      <div class="panel-inner breathing-inner">
+        <h3>Guided Breathing</h3>
+        <div class="breathing-area">
+          <div id="breathing-circle" class="breath-low"></div>
+          <div id="breathing-text" class="breathing-text">Press Start to begin</div>
+        </div>
+
+        <div class="breath-controls">
+          <button id="startBreathBtn" class="accent">Start</button>
+          <button id="stopBreathBtn" class="muted">Stop</button>
+          <audio id="calm-music" loop src="{{ url_for('static', filename='calm.mp3') }}"></audio>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hourly -->
+    <section class="panel panel-hourly">
+      <div class="panel-inner">
+        <h3>Hourly Trend (today)</h3>
+        <canvas id="hourlyChart"></canvas>
+      </div>
+    </section>
+
+    <!-- Live log -->
+    <section class="panel panel-log">
+      <div class="panel-inner logs">
+        <h3>Live Log</h3>
+        <div class="log-controls">
+          <button id="downloadLogs" class="accent">Download logs.csv</button>
+          <button id="clearLogs" class="muted">Clear</button>
+        </div>
+        <pre id="liveLog" class="live-log"></pre>
+      </div>
+    </section>
+
+   <!-- === Relaxation & Chat Section === -->
+<section class="panel-group-bottom">
+  <!-- Chatbot -->
+  <div class="panel panel-chatbot">
+    <div class="panel-inner">
+      <h3>Ways to Reduce Stress (Chat)</h3>
+      <div id="chatBox" class="chat-box">
+        <div class="chat-msg ai">Hi — I can guide small practices. Try: "Quick calming tip"</div>
+        <div class="starter-prompts">
+          <button class="prompt">Quick calming tip</button>
+          <button class="prompt">Short stretch</button>
+          <button class="prompt">Sleep tip</button>
+        </div>
+      </div>
+      <div class="chat-input">
+        <input type="text" id="chatMessage" placeholder="Type your question..." />
+        <button id="sendChat" class="accent">Send</button>
+        <button id="clearChat" class="muted">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ambient Relaxation -->
+  <div class="panel panel-ambient">
+    <div class="panel-inner">
+      <h3>Ambient Relaxation Panel</h3>
+      <div class="ambient-controls">
+        <label for="ambientSelect">Ambient sound</label>
+        <select id="ambientSelect">
+  <option value="calm_loop.mp3">Calm Loop</option>
+  <option value="ambient1.mp3">Ambient Tone</option>
+</select>
+
+
+        <div class="ambient-buttons">
+          <button id="playAmbient" class="accent">Play</button>
+          <button id="pauseAmbient" class="muted">Pause</button>
+        </div>
+
+        <label for="volumeControl">Volume</label>
+        <input type="range" id="volumeControl" min="0" max="1" step="0.05" value="0.5" />
+      </div>
+      <audio id="ambientAudio" loop></audio>
+    </div>
+  </div>
+
+  <!-- Session Summary -->
+  <div class="panel panel-summary">
+    <div class="panel-inner">
+      <h3>Session Summary</h3>
+      <div id="sessionSummaryText">
+        <p>Start a guided breathing or ambient session to view your results here.</p>
+      </div>
+      <button id="openSessionModal" class="accent">View Session Summary</button>
+
+    </div>
+  </div>
+</section>
+
+  </main>
+  <div id="sessionModal" class="modal">
+  <div class="modal-content">
+    <h2>Your Session Summary</h2>
+    <div id="sessionModalBody">
+      <p>No session data yet. Start a breathing or ambient session to generate results.</p>
+    </div>
+    <button id="closeModal" class="muted">Close</button>
+  </div>
+</div>
+
+
+ 
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
